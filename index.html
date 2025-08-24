@@ -1,0 +1,626 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Lex & Partners — Premier Law Firm</title>
+  <meta name="description" content="Premier full-service law firm website demo with modern UX, accessibility, and interactive behaviors." />
+  <style>
+    /* =========================
+       DESIGN SYSTEM
+       ========================= */
+    :root {
+      --bg: #0f1320;               /* dark indigo */
+      --panel: #141a2a;            /* elevated card */
+      --text: #e6e8ee;             /* light text */
+      --muted: #aab1c6;            /* secondary text */
+      --brand: #ffd166;            /* amber */
+      --brand-2: #7bdff2;          /* cyan */
+      --accent: #ef476f;           /* pink */
+      --ok: #06d6a0;               /* green */
+      --warn: #ffb703;             /* yellow */
+      --err: #e63946;              /* red */
+      --ring: 0 0 0 3px rgba(255, 209, 102, 0.35);
+    }
+
+    /* Light mode tokens */
+    .light {
+      --bg: #f7f8fb;
+      --panel: #ffffff;
+      --text: #1f2432;
+      --muted: #4a5165;
+      --brand: #0d6efd;
+      --brand-2: #7c3aed;
+      --accent: #e11d48;
+      --ok: #059669;
+      --warn: #b45309;
+      --err: #b91c1c;
+      --ring: 0 0 0 3px rgba(13, 110, 253, 0.25);
+    }
+
+    /* ============ Base */
+    * { box-sizing: border-box; }
+    html, body { height: 100%; }
+    body {
+      margin: 0;
+      font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, "Helvetica Neue", Arial, "Noto Sans", "Apple Color Emoji", "Segoe UI Emoji";
+      color: var(--text);
+      background: radial-gradient(1200px 600px at 70% -10%, rgba(123,223,242,.15), transparent 60%),
+                  radial-gradient(1000px 500px at 10% 10%, rgba(239,71,111,.12), transparent 55%),
+                  var(--bg);
+      line-height: 1.6;
+    }
+
+    .container { width: min(1100px, 92%); margin: 0 auto; }
+
+    a { color: inherit; text-decoration: none; }
+    a:focus-visible, button:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-visible {
+      outline: none; box-shadow: var(--ring); border-radius: 10px;
+    }
+
+    /* Skip link for accessibility */
+    .skip-link { position: absolute; left: -9999px; top: auto; width: 1px; height: 1px; overflow: hidden; }
+    .skip-link:focus { left: 1rem; top: 1rem; width: auto; height: auto; padding: .5rem .75rem; background: var(--brand); color:#000; border-radius: .5rem; z-index: 10000; }
+
+    /* ============ Navbar */
+    .nav { position: sticky; top: 0; z-index: 50; backdrop-filter: blur(8px); background: color-mix(in oklab, var(--bg) 92%, transparent); border-bottom: 1px solid rgba(255,255,255,.06); }
+    .nav .inner { display: flex; align-items: center; justify-content: space-between; padding: .8rem 0; }
+    .brand { display:flex; align-items:center; gap:.65rem; font-weight:700; letter-spacing:.2px; }
+    .brand .logo { width: 36px; height: 36px; display:grid; place-items:center; border-radius: 10px; background: linear-gradient(135deg, var(--brand), var(--brand-2)); color:#111; font-weight: 900; }
+    .navlinks { display:flex; gap: 1rem; align-items:center; }
+    .navlinks a { padding: .5rem .75rem; border-radius: 10px; color: var(--muted); font-weight: 600; }
+    .navlinks a:hover, .navlinks a[aria-current="true"] { background: rgba(255,255,255,.08); color: var(--text); }
+
+    .actions { display:flex; gap:.5rem; align-items:center; }
+    .btn { padding: .55rem .9rem; border-radius: 12px; font-weight:700; border:1px solid rgba(255,255,255,.12); background: rgba(255,255,255,.03); color: var(--text); cursor: pointer; }
+    .btn.primary { background: linear-gradient(135deg, var(--brand), var(--brand-2)); color:#0b1020; border: none; }
+    .btn.ghost:hover { background: rgba(255,255,255,.08); }
+
+    /* ============ Sections */
+    section { display:none; padding: 3.5rem 0 4.5rem; }
+    section.active { display:block; animation: fade .55s ease both; }
+    @keyframes fade { from { opacity:0; transform: translateY(10px);} to { opacity:1; transform:none; } }
+
+    /* ============ Hero */
+    .hero { padding-top: 4.5rem; }
+    .hero-grid { display:grid; grid-template-columns: 1.15fr .85fr; gap: 2rem; align-items:center; }
+    .tag { display:inline-flex; align-items:center; gap:.5rem; padding:.35rem .6rem; border:1px dashed rgba(255,255,255,.2); border-radius:999px; color: var(--muted); font-size:.9rem; }
+    .title { font-size: clamp(2rem, 4.8vw, 3.4rem); line-height:1.15; margin: .65rem 0 1rem; }
+    .title .accent { color: var(--brand); }
+    .lede { color: var(--muted); max-width: 56ch; }
+    .hero-cta { display:flex; gap:.6rem; margin-top:1.25rem; flex-wrap:wrap; }
+
+    .card { background: var(--panel); border: 1px solid rgba(255,255,255,.07); border-radius: 16px; padding: 1rem; box-shadow: 0 6px 22px rgba(0,0,0,.2); }
+    .metric { display:grid; grid-template-columns: 1fr 1fr; gap: .75rem; }
+    .metric .tile { padding: 1rem; border-radius: 14px; background: rgba(255,255,255,.03); text-align:center; border:1px solid rgba(255,255,255,.06); }
+    .metric .tile h4 { margin:.25rem 0 .1rem; font-size:1.4rem; }
+    .metric .tile p { color: var(--muted); font-size: .9rem; }
+
+    /* ============ Practice Areas */
+    .areas-grid { display:grid; grid-template-columns: repeat(3, 1fr); gap:1rem; }
+    .area { position:relative; overflow:hidden; cursor:pointer; height: 170px; border-radius:16px; background: linear-gradient(135deg, rgba(255,255,255,.05), rgba(255,255,255,.02)); border:1px solid rgba(255,255,255,.07); }
+    .area h4 { position:absolute; left:1rem; bottom:1rem; margin:0; }
+    .area .reveal { position:absolute; inset:0; display:grid; place-items:center; color:#0b1020; background: linear-gradient(135deg, var(--brand), var(--brand-2)); transform: translateY(100%); transition: transform .35s ease; font-weight:800; }
+    .area:hover .reveal, .area:focus-within .reveal { transform: translateY(0); }
+
+    /* ============ Attorneys */
+    .people { display:grid; grid-template-columns: repeat(4,1fr); gap:1rem; }
+    .person { padding:1rem; border-radius:16px; border:1px solid rgba(255,255,255,.07); background: rgba(255,255,255,.03); }
+    .avatar { width:100%; aspect-ratio:1/1; border-radius:12px; background: linear-gradient(135deg, #555, #888); position:relative; overflow:hidden; }
+    .badge { position:absolute; right:.5rem; bottom:.5rem; background: var(--ok); color:#071017; font-weight:800; padding:.25rem .45rem; border-radius: 8px; font-size:.75rem; }
+    .person h4 { margin:.65rem 0 .1rem; }
+    .person p { margin:0; color: var(--muted); font-size:.95rem; }
+
+    /* ============ Insights carousel */
+    .carousel { position:relative; overflow:hidden; border-radius:16px; border:1px solid rgba(255,255,255,.07); }
+    .track { display:flex; transition: transform .5s ease; }
+    .slide { min-width: 100%; padding:1.25rem; background: var(--panel); }
+    .carousel .controls { position:absolute; inset: auto 0 0 0; display:flex; justify-content: space-between; padding:.5rem; }
+    .ctrl { background: rgba(255,255,255,.12); border:none; color:var(--text); padding:.5rem .7rem; border-radius:10px; cursor:pointer; }
+
+    /* ============ Contact */
+    form { display:grid; gap:.75rem; background: var(--panel); padding:1rem; border-radius:16px; border:1px solid rgba(255,255,255,.07); }
+    input, textarea, select { padding:.8rem .9rem; border-radius:10px; border:1px solid rgba(255,255,255,.15); background: rgba(255,255,255,.04); color: var(--text); }
+    .helper { font-size:.9rem; color: var(--muted); }
+    .error { color: var(--err); font-size:.9rem; display:none; }
+
+    /* ============ Footer */
+    footer { border-top:1px solid rgba(255,255,255,.08); padding: 2.2rem 0; color: var(--muted); }
+    .footgrid { display:grid; grid-template-columns: 2fr 1fr 1fr; gap:1rem; }
+    .footgrid a { color: var(--muted); }
+
+    /* ============ Utils */
+    .sr-only { position:absolute; width:1px; height:1px; padding:0; overflow:hidden; clip:rect(0,0,0,0); white-space:nowrap; border:0; }
+    .hide { display:none !important; }
+
+    /* Toast */
+    .toast { position: fixed; right: 1rem; bottom: 1rem; background:#111827; color:#fff; padding:.75rem 1rem; border-radius:12px; box-shadow: 0 15px 40px rgba(0,0,0,.35); opacity:0; transform: translateY(10px); transition: all .3s ease; z-index: 1000; }
+    .toast.show { opacity:1; transform: none; }
+
+    /* Modal */
+    .modal-backdrop { position: fixed; inset:0; background: rgba(0,0,0,.5); display:none; place-items:center; z-index: 1000; }
+    .modal { width:min(560px, 92%); background: var(--panel); border:1px solid rgba(255,255,255,.08); border-radius:16px; padding:1rem; }
+
+    /* Responsive */
+    @media (max-width: 900px) {
+      .hero-grid { grid-template-columns: 1fr; }
+      .areas-grid { grid-template-columns: 1fr 1fr; }
+      .people { grid-template-columns: 1fr 1fr; }
+      .footgrid { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 540px) {
+      .areas-grid { grid-template-columns: 1fr; }
+      .people { grid-template-columns: 1fr; }
+    }
+
+    /* Respect reduced motion */
+    @media (prefers-reduced-motion: reduce) {
+      * { animation: none !important; transition: none !important; }
+    }
+  </style>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="nav" role="banner">
+    <div class="container inner">
+      <div class="brand" aria-label="Lex & Partners home">
+        <div class="logo" aria-hidden="true">L</div>
+        <span>Lex & Partners</span>
+      </div>
+      <nav aria-label="Primary">
+        <div class="navlinks" role="tablist">
+          <a href="#home" class="navlink" role="tab" aria-selected="true" data-target="home" aria-current="true">Home</a>
+          <a href="#practice" class="navlink" role="tab" data-target="practice">Practice Areas</a>
+          <a href="#team" class="navlink" role="tab" data-target="team">Attorneys</a>
+          <a href="#insights" class="navlink" role="tab" data-target="insights">Insights</a>
+          <a href="#contact" class="navlink" role="tab" data-target="contact">Contact</a>
+        </div>
+      </nav>
+      <div class="actions">
+        <button class="btn ghost" id="modeToggle" aria-pressed="false" title="Toggle light/dark (Shift+D)">🌗</button>
+        <button class="btn primary" id="bookCta">Book Consultation</button>
+      </div>
+    </div>
+  </header>
+
+  <main id="main" class="container" tabindex="-1">
+    <!-- ======================= HOME -->
+    <section id="home" class="hero active" data-section>
+      <div class="hero-grid">
+        <div>
+          <span class="tag">Top-tier counsel • Global reach • Client-first</span>
+          <h1 class="title">Justice. Strategy. <span class="accent">Results.</span></h1>
+          <p class="lede">We combine decades of big-law experience with modern delivery. Clear pricing, prompt communication, and outcomes that matter.</p>
+          <div class="hero-cta">
+            <button class="btn primary" data-open-modal>Free Case Review</button>
+            <button class="btn ghost" data-scroll="practice">Explore Services</button>
+          </div>
+          <p class="helper" style="margin-top:.75rem">Tip: Press <kbd>G</kbd> to jump to Contact.</p>
+        </div>
+        <aside class="card">
+          <h3 style="margin-top:0">Why clients choose us</h3>
+          <div class="metric" aria-live="polite">
+            <div class="tile" data-hover-tilt>
+              <h4>96%</h4><p>Client satisfaction</p>
+            </div>
+            <div class="tile" data-hover-tilt>
+              <h4>$2.1B+</h4><p>Disputes resolved</p>
+            </div>
+            <div class="tile" data-hover-tilt>
+              <h4>24h</h4><p>Avg. response time</p>
+            </div>
+            <div class="tile" data-hover-tilt>
+              <h4>50+</h4><p>Jurisdictions served</p>
+            </div>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- ======================= PRACTICE AREAS -->
+    <section id="practice" data-section>
+      <header class="container" style="margin-bottom:1rem">
+        <h2 style="margin:.2rem 0">Practice Areas</h2>
+        <p class="helper">Hover or tap to reveal focus. Double‑click to add to inquiry list.</p>
+      </header>
+      <div class="areas-grid" id="areas">
+        <button class="area" data-area="Corporate Transactions" aria-label="Corporate Transactions">
+          <h4>Corporate</h4>
+          <div class="reveal">Transactions</div>
+        </button>
+        <button class="area" data-area="Litigation & Dispute Resolution">
+          <h4>Litigation</h4>
+          <div class="reveal">Disputes</div>
+        </button>
+        <button class="area" data-area="Antitrust & Competition">
+          <h4>Antitrust</h4>
+          <div class="reveal">Competition</div>
+        </button>
+        <button class="area" data-area="Intellectual Property & Tech">
+          <h4>IP & Tech</h4>
+          <div class="reveal">Innovation</div>
+        </button>
+        <button class="area" data-area="Banking & Finance">
+          <h4>Finance</h4>
+          <div class="reveal">Capital</div>
+        </button>
+        <button class="area" data-area="Employment & Investigations">
+          <h4>Employment</h4>
+          <div class="reveal">Workplace</div>
+        </button>
+      </div>
+      <p class="helper" id="areaNote" aria-live="polite" style="margin-top:.75rem"></p>
+      <div class="card" style="margin-top:1rem">
+        <strong>Selected for inquiry:</strong>
+        <div id="picked" class="helper">(double‑click an area to add here)</div>
+      </div>
+    </section>
+
+    <!-- ======================= TEAM -->
+    <section id="team" data-section>
+      <header>
+        <h2>Attorneys</h2>
+        <p class="helper">Hover cards for credentials. Drag a card into the box to “shortlist”.</p>
+      </header>
+      <div class="people" id="people">
+        <article class="person" draggable="true" data-name="A. Rao — M&A">
+          <div class="avatar" aria-hidden="true"><span class="badge">M&A</span></div>
+          <h4>A. Rao</h4>
+          <p>Partner — Corporate / M&A</p>
+        </article>
+        <article class="person" draggable="true" data-name="J. Singh — Antitrust">
+          <div class="avatar"><span class="badge">AT</span></div>
+          <h4>J. Singh</h4>
+          <p>Partner — Antitrust</p>
+        </article>
+        <article class="person" draggable="true" data-name="M. Desai — IP & Tech">
+          <div class="avatar"><span class="badge">IP</span></div>
+          <h4>M. Desai</h4>
+          <p>Counsel — IP & Technology</p>
+        </article>
+        <article class="person" draggable="true" data-name="L. Chen — Litigation">
+          <div class="avatar"><span class="badge">LT</span></div>
+          <h4>L. Chen</h4>
+          <p>Partner — Litigation</p>
+        </article>
+      </div>
+      <div class="card" style="margin-top:1rem; min-height:90px" id="shortlist" aria-label="Shortlist dropzone" tabindex="0">
+        <strong>Shortlist (drop here):</strong>
+        <ul id="shortlistItems" style="margin:.5rem 0 0 1rem"></ul>
+      </div>
+    </section>
+
+    <!-- ======================= INSIGHTS -->
+    <section id="insights" data-section>
+      <header>
+        <h2>Insights</h2>
+        <p class="helper">Swipe (touch) or click arrows. Double‑click a slide to expand.</p>
+      </header>
+      <div class="carousel" id="carousel" aria-roledescription="carousel">
+        <div class="track" id="track">
+          <article class="slide">
+            <h3>AI & Antitrust: 2025 outlook</h3>
+            <p class="helper">Briefing on algorithmic collusion risk and compliance playbook.</p>
+          </article>
+          <article class="slide">
+            <h3>Cross‑border M&A: India focus</h3>
+            <p class="helper">Structuring levers for speed and certainty in 2025 deals.</p>
+          </article>
+          <article class="slide">
+            <h3>Data privacy: enforcement surge</h3>
+            <p class="helper">What GC teams should do before the next audit window.</p>
+          </article>
+        </div>
+        <div class="controls">
+          <button class="ctrl" data-dir="-1" aria-label="Previous">◀</button>
+          <button class="ctrl" data-dir="1" aria-label="Next">▶</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================= CONTACT -->
+    <section id="contact" data-section>
+      <header>
+        <h2>Contact</h2>
+        <p class="helper">Complete the form. Fields validate on input, blur, and submit.</p>
+      </header>
+      <form id="contactForm" novalidate>
+        <label>
+          Full name
+          <input id="fullName" name="name" placeholder="Jane Doe" autocomplete="name" required />
+          <span class="error" id="nameErr">Please enter your full name</span>
+        </label>
+        <label>
+          Email
+          <input id="email" type="email" name="email" placeholder="jane@company.com" autocomplete="email" required />
+          <span class="error" id="emailErr">Enter a valid email address</span>
+        </label>
+        <label>
+          Inquiry type
+          <select id="topic" name="topic" required>
+            <option value="" selected disabled>Select a topic…</option>
+            <option>Corporate</option>
+            <option>Litigation</option>
+            <option>Antitrust</option>
+            <option>IP & Technology</option>
+          </select>
+          <span class="error" id="topicErr">Please choose a topic</span>
+        </label>
+        <label>
+          Message
+          <textarea id="message" name="message" rows="5" placeholder="Tell us about your matter" required></textarea>
+          <span class="error" id="msgErr">Message must be at least 20 characters</span>
+        </label>
+        <div style="display:flex; gap:.5rem; align-items:center; flex-wrap:wrap">
+          <input type="file" id="doc" class="sr-only" accept=".pdf,.doc,.docx,.png,.jpg" />
+          <button type="button" class="btn ghost" id="uploadBtn">Attach Document</button>
+          <span class="helper" id="fileNote">Optional: drag & drop a file anywhere</span>
+        </div>
+        <div style="display:flex; gap:.6rem; align-items:center; flex-wrap:wrap">
+          <button class="btn primary" type="submit">Send Inquiry</button>
+          <button class="btn ghost" type="reset">Reset</button>
+        </div>
+        <p class="helper" id="formStatus" aria-live="polite"></p>
+      </form>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container footgrid">
+      <div>
+        <strong>Lex & Partners</strong>
+        <p class="helper">Transparent fees • Accessibility-first • Privacy by design</p>
+      </div>
+      <div>
+        <strong>Offices</strong>
+        <p class="helper">Mumbai · Delhi · Bengaluru · New York · London</p>
+      </div>
+      <div>
+        <strong>Contact</strong>
+        <p class="helper">+91 22 0000 0000 · contact@lexpartners.example</p>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Toast -->
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <!-- Modal -->
+  <div class="modal-backdrop" id="modal">
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+      <header style="display:flex; justify-content:space-between; align-items:center">
+        <h3 id="modalTitle" style="margin:.5rem 0">Free Case Review</h3>
+        <button class="btn ghost" data-close-modal aria-label="Close">✕</button>
+      </header>
+      <p class="helper">Share a few details and we’ll respond within 24 hours.</p>
+      <form id="quickForm" style="margin-top:.5rem">
+        <label>
+          Email
+          <input id="quickEmail" type="email" required placeholder="you@example.com" />
+        </label>
+        <label>
+          Brief
+          <textarea id="quickMsg" rows="3" required placeholder="Two‑line summary"></textarea>
+        </label>
+        <button class="btn primary" type="submit">Request Review</button>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    /* =========================
+       NAVIGATION (mouse, keyboard)
+       ========================= */
+    const sections = [...document.querySelectorAll('[data-section]')];
+    const links = [...document.querySelectorAll('.navlink')];
+
+    function activate(id) {
+      sections.forEach(s => s.classList.toggle('active', s.id === id));
+      links.forEach(a => {
+        const on = a.dataset.target === id;
+        a.setAttribute('aria-current', on ? 'true' : 'false');
+        a.setAttribute('aria-selected', on ? 'true' : 'false');
+      });
+      // announce
+      document.getElementById('main').focus({preventScroll:true});
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    links.forEach(a => a.addEventListener('click', e => {
+      e.preventDefault(); activate(a.dataset.target);
+    }));
+
+    document.querySelectorAll('[data-scroll]').forEach(btn => btn.addEventListener('click', () => activate(btn.dataset.scroll)));
+
+    // Keyboard shortcut: G -> Contact
+    document.addEventListener('keydown', (e) => {
+      if (e.key.toLowerCase() === 'g') activate('contact');
+      if (e.shiftKey && (e.key === 'D' || e.key === 'd')) toggleMode();
+    });
+
+    /* =========================
+       DARK/LIGHT MODE (window, storage)
+       ========================= */
+    const modeBtn = document.getElementById('modeToggle');
+    function setMode(light) {
+      document.documentElement.classList.toggle('light', light);
+      modeBtn.setAttribute('aria-pressed', String(light));
+      localStorage.setItem('mode', light ? 'light' : 'dark');
+      toast(light ? 'Light mode' : 'Dark mode');
+    }
+    function toggleMode(){ setMode(!document.documentElement.classList.contains('light')); }
+    modeBtn.addEventListener('click', toggleMode);
+    // init
+    window.addEventListener('load', () => setMode(localStorage.getItem('mode') === 'light'));
+
+    /* =========================
+       HOME: hover tilt (mouse), focus
+       ========================= */
+    document.querySelectorAll('[data-hover-tilt]').forEach(tile => {
+      tile.addEventListener('mousemove', (e) => {
+        const r = tile.getBoundingClientRect();
+        const dx = (e.clientX - r.left) / r.width - .5;
+        const dy = (e.clientY - r.top) / r.height - .5;
+        tile.style.transform = `rotateX(${(-dy*6).toFixed(2)}deg) rotateY(${(dx*6).toFixed(2)}deg)`;
+      });
+      tile.addEventListener('mouseleave', () => tile.style.transform = '');
+      tile.addEventListener('focus', () => tile.style.outline = '2px solid var(--brand)');
+      tile.addEventListener('blur', () => tile.style.outline = '');
+    });
+
+    /* =========================
+       PRACTICE AREAS (click, dblclick, touch)
+       ========================= */
+    const areaNote = document.getElementById('areaNote');
+    const picked = document.getElementById('picked');
+    const chosen = new Set();
+
+    document.getElementById('areas').addEventListener('mouseover', (e) => {
+      if (e.target.closest('.area')) areaNote.textContent = 'Tip: double‑click to shortlist an area.';
+    });
+    document.getElementById('areas').addEventListener('mouseout', () => areaNote.textContent = '');
+
+    document.querySelectorAll('.area').forEach(btn => {
+      btn.addEventListener('click', () => toast(`Focused: ${btn.dataset.area}`));
+      btn.addEventListener('dblclick', () => {
+        chosen.add(btn.dataset.area);
+        picked.textContent = [...chosen].join(', ');
+      });
+      // touch tap feedback
+      btn.addEventListener('touchstart', () => btn.style.filter = 'brightness(1.1)');
+      btn.addEventListener('touchend', () => btn.style.filter = '' );
+    });
+
+    /* =========================
+       TEAM (drag & drop, keyboard, focus)
+       ========================= */
+    const shortlist = document.getElementById('shortlist');
+    const list = document.getElementById('shortlistItems');
+
+    document.querySelectorAll('.person').forEach(card => {
+      card.addEventListener('dragstart', (e) => {
+        e.dataTransfer.setData('text/plain', card.dataset.name);
+        card.style.opacity = .6;
+      });
+      card.addEventListener('dragend', () => card.style.opacity = 1);
+      card.addEventListener('mouseenter', () => toast(`Credentials loaded for ${card.querySelector('h4').textContent}`));
+    });
+
+    ;['dragover','dragenter'].forEach(ev => shortlist.addEventListener(ev, (e) => { e.preventDefault(); shortlist.style.outline = '2px dashed var(--brand)'; }));
+    ;['dragleave','drop'].forEach(ev => shortlist.addEventListener(ev, () => { shortlist.style.outline = ''; }));
+
+    shortlist.addEventListener('drop', (e) => {
+      e.preventDefault();
+      const name = e.dataTransfer.getData('text/plain');
+      const li = document.createElement('li'); li.textContent = name; list.append(li);
+      toast('Shortlisted: ' + name);
+    });
+
+    /* =========================
+       INSIGHTS (carousel: click, touchmove)
+       ========================= */
+    const track = document.getElementById('track');
+    const slides = [...track.children];
+    let i = 0;
+    function render(){ track.style.transform = `translateX(${-i * 100}%)`; }
+    document.querySelectorAll('.ctrl').forEach(c => c.addEventListener('click', () => { i = (i + Number(c.dataset.dir) + slides.length) % slides.length; render(); }));
+
+    // touch swipe
+    let startX = 0;
+    track.addEventListener('touchstart', (e) => startX = e.touches[0].clientX, {passive:true});
+    track.addEventListener('touchmove', (e) => {
+      if (!startX) return; const dx = e.touches[0].clientX - startX; if (Math.abs(dx) > 50) { i = (i + (dx<0?1:-1) + slides.length) % slides.length; render(); startX = 0; }
+    }, {passive:true});
+
+    // dblclick expand
+    track.addEventListener('dblclick', (e) => { const slide = e.target.closest('.slide'); if (slide) { slide.classList.toggle('expanded'); slide.style.minHeight = slide.classList.contains('expanded') ? '300px' : ''; }});
+
+    /* =========================
+       CONTACT FORM (input, change, focus, blur, submit)
+       ========================= */
+    const form = document.getElementById('contactForm');
+    const status = document.getElementById('formStatus');
+
+    const rules = {
+      fullName: v => v.trim().length > 1,
+      email: v => /.+@.+\..+/.test(v),
+      topic: v => !!v,
+      message: v => v.trim().length >= 20
+    };
+
+    function showError(id, on) {
+      document.getElementById(id).style.borderColor = on ? 'var(--err)' : 'rgba(255,255,255,.15)';
+      const map = { fullName: 'nameErr', email: 'emailErr', topic: 'topicErr', message: 'msgErr' };
+      const el = document.getElementById(map[id]); if (!el) return; el.style.display = on ? 'block' : 'none';
+    }
+
+    ['input','blur','change'].forEach(type => form.addEventListener(type, (e) => {
+      const t = e.target; if (!t.id || !(t.id in rules)) return; showError(t.id, !rules[t.id](t.value));
+    }));
+
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const data = { fullName: fullName.value, email: email.value, topic: topic.value, message: message.value };
+      let invalid = Object.keys(rules).filter(k => !rules[k](data[k]||''));
+      invalid.forEach(k => showError(k, true));
+      if (invalid.length) { status.textContent = 'Please fix highlighted fields.'; status.style.color = 'var(--err)'; return; }
+      status.textContent = 'Submitted ✓ We will contact you within 24 hours.'; status.style.color = 'var(--ok)';
+      toast('Inquiry sent'); form.reset();
+    });
+
+    // file upload (button + drag & drop)
+    const fileInput = document.getElementById('doc');
+    document.getElementById('uploadBtn').addEventListener('click', () => fileInput.click());
+
+    document.addEventListener('dragover', (e) => { e.preventDefault(); document.body.style.border = '3px dashed var(--brand)'; });
+    document.addEventListener('dragleave', () => { document.body.style.border = ''; });
+    document.addEventListener('drop', (e) => { e.preventDefault(); document.body.style.border = ''; const f = e.dataTransfer.files?.[0]; if (f) { document.getElementById('fileNote').textContent = 'Attached: ' + f.name; toast('Attached ' + f.name); }});
+
+    /* =========================
+       MODAL (click, submit)
+       ========================= */
+    const modal = document.getElementById('modal');
+    document.querySelectorAll('[data-open-modal]').forEach(b => b.addEventListener('click', () => modal.style.display = 'grid'));
+    document.querySelectorAll('[data-close-modal]').forEach(b => b.addEventListener('click', () => modal.style.display = 'none'));
+    modal.addEventListener('click', (e) => { if (e.target === modal) modal.style.display = 'none'; });
+
+    document.getElementById('quickForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const email = document.getElementById('quickEmail');
+      const msg = document.getElementById('quickMsg');
+      if (!/.+@.+\..+/.test(email.value) || msg.value.trim().length < 10) { toast('Please complete the quick form'); return; }
+      toast('We\'ll get back within 24h'); modal.style.display = 'none';
+    });
+
+    /* =========================
+       WINDOW EVENTS: resize, scroll, beforeunload
+       ========================= */
+    let lastY = 0;
+    window.addEventListener('scroll', () => {
+      const y = window.scrollY; const nav = document.querySelector('.nav');
+      nav.style.borderBottomColor = y > 8 ? 'rgba(255,255,255,.15)' : 'rgba(255,255,255,.06)';
+      lastY = y;
+    }, {passive:true});
+
+    window.addEventListener('resize', () => console.log('Viewport:', innerWidth + '×' + innerHeight));
+
+    window.addEventListener('beforeunload', () => { localStorage.setItem('lastSection', links.find(a => a.getAttribute('aria-current')==='true')?.dataset.target || 'home'); });
+    // restore last section
+    const last = localStorage.getItem('lastSection'); if (last) activate(last);
+
+    /* =========================
+       CTA buttons
+       ========================= */
+    document.getElementById('bookCta').addEventListener('click', () => activate('contact'));
+
+    /* =========================
+       Toast utility
+       ========================= */
+    const toastEl = document.getElementById('toast'); let tHandle;
+    function toast(text) {
+      toastEl.textContent = text; toastEl.classList.add('show');
+      clearTimeout(tHandle); tHandle = setTimeout(() => toastEl.classList.remove('show'), 1800);
+    }
+  </script>
+</body>
+</html>
